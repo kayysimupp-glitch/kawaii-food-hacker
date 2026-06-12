@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KawaiiTerminal v1.0.0 - Food Hacker</title>
+    
+    <!-- STYLE CSS LANGSUNG DI SINI -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap');
+
+        body {
+            background-color: #120f1d;
+            background-image: radial-gradient(#ff79c6 0.5px, transparent 0.5px), radial-gradient(#8be9fd 0.5px, #120f1d 0.5px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 14px;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 95vh;
+        }
+
+        .terminal-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #1a1625;
+            border: 3px solid #ff79c6;
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(255, 121, 198, 0.3);
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            background-color: #211c30;
+            border-bottom: 2px solid #ff79c6;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .window-buttons {
+            display: flex;
+            gap: 8px;
+            position: absolute;
+            left: 15px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .red { background-color: #ff5555; }
+        .yellow { background-color: #ffb86c; }
+        .green { background-color: #50fa7b; }
+
+        .window-title {
+            width: 100%;
+            text-align: center;
+            color: #8be9fd;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .terminal-body {
+            padding: 20px;
+            height: 500px;
+            overflow-y: auto;
+            color: #f8f8f2;
+            line-height: 1.6;
+        }
+
+        .ascii-art {
+            white-space: pre;
+            color: #ff79c6;
+            font-weight: bold;
+            font-size: 11px;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .badge-status {
+            background-color: #bd93f9;
+            color: #1a1625;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .text-pink { color: #ff79c6; }
+        .text-cyan { color: #8be9fd; }
+        .text-mint { color: #50fa7b; }
+        .text-yellow { color: #f1fa8c; }
+        .text-error { color: #ff5555; font-style: italic; }
+
+        .food-card-box {
+            background: rgba(139, 233, 253, 0.05);
+            border: 2px dashed #8be9fd;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 15px;
+            border-top: 1px solid rgba(255, 121, 198, 0.2);
+            padding-top: 15px;
+        }
+
+        .prompt {
+            color: #ff79c6;
+            font-weight: bold;
+            margin-right: 10px;
+            white-space: nowrap;
+        }
+
+        input[type="text"] {
+            background: transparent;
+            border: none;
+            color: #50fa7b;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            width: 100%;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <div class="window-buttons">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+            <div class="window-title">✨ root@kawaii-cyber-cafe:~ ✨</div>
+        </div>
+        
+        <div class="terminal-body" id="termBody">
+            <div class="ascii-art">
+   _  __                     _ _   ____       _              
+  | |/ /                    (_|_) / ___|     | |             
+  | ' / __ ___      ____ _ _ _ _ | |     _  _| |__   ___ _ __ 
+  |  < / _` \ \ /\ / / _` | | | || |    | || | '_ \ / _ \ '__|
+  | . \ (_| |\ V  V / (_| | | | || |___ | || | |_) |  __/ |   
+  |_|\_\__,_| \_/\_/ \__,_|_|_|_| \____| \_,_|_.__/ \___|_|   
+            </div>
+            <p style="color:#50fa7b; font-weight:bold;">🌸 Welcome to KawaiiTerminal OS v1.0.0 🌸</p>
+            <p>System Status: <span class="badge-status">SO CUTE & ONLINE</span></p>
+            <p>Gunakan perintah <span style="color:#f1fa8c; font-weight:bold;">help</span> untuk melihat daftar kode enkripsi rasa makanan!</p>
+            <p>========================================================================</p>
+            
+            <div id="outputLog"></div>
+            
+            <div class="input-line">
+                <span class="prompt">sweet-hacker@cafe:~$</span>
+                <!-- Kita ganti pemicunya pakai onkeypress agar lebih universal -->
+                <input type="text" id="termInput" autofocus autocomplete="off" placeholder="ketik di sini..." onkeypress="cekTombol(event)">
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LANGSUNG DI SINI -->
+    <script>
+        // Paksa kursor langsung aktif kedip-kedip saat web dibuka
+        window.onload = function() {
+            document.getElementById("termInput").focus();
+        }
+
+        function cekTombol(event) {
+            // Deteksi tombol Enter dengan segala cara
+            if (event.key === "Enter" || event.keyCode === 13) {
+                event.preventDefault(); // Mencegah browser nge-refresh otomatis
+
+                const inputTerm = document.getElementById("termInput");
+                const outputLog = document.getElementById("outputLog");
+                const termBody = document.getElementById("termBody");
+
+                const inputRaw = inputTerm.value;
+                const inputClean = inputRaw.trim().toLowerCase();
+                
+                if (inputClean === "") return;
+
+                // Cetak teks ketikan user ke log terminal
+                const pUser = document.createElement("p");
+                pUser.className = "text-pink";
+                pUser.innerText = `sweet-hacker@cafe:~$ ${inputRaw}`;
+                outputLog.appendChild(pUser);
+
+                // Pecah perintah (misal "pedas 3")
+                const bagian = inputClean.split(" ");
+                const command = bagian[0];
+                const level = bagian[1] || "2";
+
+                // Logika Menu Utama
+                if (command === "help") {
+                    tulisLog(outputLog, "📂 DATABASE UTAMA KAWAII TERMINAL", "text-cyan");
+                    tulisLog(outputLog, "Ketik kode rasa diikuti angka level 1-3 (Contoh: pedas 3)", "");
+                    tulisLog(outputLog, "--------------------------------------------------", "text-pink");
+                    tulisLog(outputLog, "  > pedas [1-3]  : Inject virus pedas membakar lidah 🔥", "");
+                    tulisLog(outputLog, "  > manis [1-3]  : Overload glukosa kebahagiaan 🍰", "");
+                    tulisLog(outputLog, "  > pahit [1-3]  : Enkripsi rasa realita kehidupan ☕", "");
+                    tulisLog(outputLog, "  > gurih [1-3]  : Kekuatan micin kosmik maksimal 🍟", "");
+                    tulisLog(outputLog, "  > clear        : Bersihkan layar terminal", "");
+                } 
+                else if (command === "clear") {
+                    outputLog.innerHTML = "";
+                } 
+                else if (["pedas", "manis", "pahit", "gurih"].includes(command)) {
+                    if (["1", "2", "3"].includes(level)) {
+                        
+                        tulisLog(outputLog, `👾 [SYSTEM]: Memproses rasa '${command}' level [${level}]...`, "text-yellow");
+                        
+                        let namaMakanan = "";
+                        let emoji = "";
+                        let desc = "";
+
+                        if (command === "pedas") {
+                            if (level === "1") { namaMakanan = "Ayam Geprek Sambal Manis"; emoji = "🍗🌶️"; desc = "Pedasnya ramah di lambung pemula."; }
+                            if (level === "2") { namaMakanan = "Seblak Macaroni Tulang Rawan"; emoji = "🍲🔥"; desc = "Kuah merah merona bikin dahi berkeringat."; }
+                            if (level === "3") { namaMakanan = "Ramen Gekikara Level Maut"; emoji = "🍜💀"; desc = "Kuah cabai murni bikin bibir dower instan!"; }
+                        } 
+                        else if (command === "manis") {
+                            if (level === "1") { namaMakanan = "Fluffy Pancake Saus Madu"; emoji = "🥞🍯"; desc = "Manis lembut penenang jiwa yang lelah."; }
+                            if (level === "2") { namaMakanan = "Croissant Cube Macchiato Lumer"; emoji = "🥐🍫"; desc = "Cokelat premium melimpah pemicu hormon bahagia."; }
+                            if (level === "3") { namaMakanan = "Martabak Red Velvet Oreo Keju"; emoji = "🍕🍰"; desc = "Manis tingkat dewa, dijamin ketagihan parah!"; }
+                        }
+                        else if (command === "pahit") {
+                            if (level === "1") { namaMakanan = "Matcha Affogato Vanilla"; emoji = "🍵🍦"; desc = "Pahit khas matcha Jepang diredam es krim manis."; }
+                            if (level === "2") { namaMakanan = "Iced Cold Brew Coffee"; emoji = "☕🧊"; desc = "Kopi hitam ekstraksi murni penolak kantuk."; }
+                            if (level === "3") { namaMakanan = "Dark Chocolate Bar 99% Kakao"; emoji = "🍫🦉"; desc = "Pahit pekat sekebal pahitnya kehidupan."; }
+                        }
+                        else if (command === "gurih") {
+                            if (level === "1") { namaMakanan = "Tahu Walik Krispi Gurih"; emoji = "🧆✨"; desc = "Camilan renyah teman mantengin monitor."; }
+                            if (level === "2") { namaMakanan = "Mentai Rice Salmon Panggang"; emoji = "🍣🍱"; desc = "Gurih saus mentai bakar dan keju lumer."; }
+                            if (level === "3") { namaMakanan = "Kulit Ayam Crispy Double Micin"; emoji = "🍿🧂"; desc = "Ledakan rasa gurih asin ke ubun-ubun!"; }
+                        }
+
+                        // Tampilkan Box Hasil
+                        const boxHasil = document.createElement("div");
+                        boxHasil.className = "food-card-box";
+                        boxHasil.innerHTML = `
+                            <div class="text-cyan" style="font-weight:bold;">🔓 [ACCESS GRANTED]</div>
+                            <div style="font-size: 1.1rem; margin: 5px 0;">${emoji} <span class="text-mint" style="font-weight:bold;">${namaMakanan}</span></div>
+                            <div class="text-yellow" style="font-size:0.85rem;">💡 Analisis: ${desc}</div>
+                        `;
+                        outputLog.appendChild(boxHasil);
+
+                    } else {
+                        tulisLog(outputLog, `⚠️ ERROR: Gunakan angka level 1, 2, atau 3 setelah rasa!`, "text-error");
+                    }
+                } 
+                else {
+                    tulisLog(outputLog, `❌ Perintah '${inputRaw}' tidak dikenal. Ketik 'help'!`, "text-error");
+                }
+
+                // Bersihkan kolom input & scroll otomatis ke bawah
+                inputTerm.value = "";
+                termBody.scrollTop = termBody.scrollHeight;
+            }
+        }
+
+        function tulisLog(target, teks, namaClass) {
+            const p = document.createElement("p");
+            if (namaClass) p.className = namaClass;
+            p.innerText = teks;
+            target.appendChild(p);
+        }
+    </script>
+</body>
+</html>
